@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, BedDouble, Building2, MapPin, MoveUpRight } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -36,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   return (
     <main className="site-shell">
       <header className="topbar">
-        <a href="/" className="brand"><span className="brand-mark">A</span><span>AURELIA <span style={{fontWeight:400,color:"#78847c"}}>ESTATES</span></span></a>
+        <Link href="/" className="brand"><span className="brand-mark">A</span><span>AURELIA <span style={{fontWeight:400,color:"#78847c"}}>ESTATES</span></span></Link>
         <nav className="nav-links"><a href="#properties">Properties</a><a href="#approach">Our approach</a><a href="#contact">Contact</a></nav>
         <a className="nav-cta" href="#contact">Speak to an advisor <MoveUpRight size={13} style={{display:"inline",marginLeft:7,verticalAlign:"middle"}} /></a>
       </header>
@@ -48,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           <p>Discover homes, spaces and opportunities selected with care. Wherever life is taking you, the right place makes all the difference.</p>
           <form className="search-panel" action="/" method="get">
             <div className="search-field"><label htmlFor="location">Location</label><input id="location" name="location" defaultValue={params.location} placeholder="City or region"/></div>
-            <div className="search-field"><label htmlFor="transaction">I'm looking to</label><select id="transaction" name="transaction" defaultValue={params.transaction || ""}><option value="">Any purpose</option><option value="sale">Buy</option><option value="rent">Rent</option><option value="short_let">Short let</option><option value="lease">Lease</option></select></div>
+            <div className="search-field"><label htmlFor="transaction">I&apos;m looking to</label><select id="transaction" name="transaction" defaultValue={params.transaction || ""}><option value="">Any purpose</option><option value="sale">Buy</option><option value="rent">Rent</option><option value="short_let">Short let</option><option value="lease">Lease</option></select></div>
             <div className="search-field"><label htmlFor="type">Property type</label><select id="type" name="type" defaultValue={params.type || ""}><option value="">All properties</option><option value="house">House</option><option value="apartment">Apartment</option><option value="land">Land</option><option value="commercial">Commercial</option></select></div>
             <button className="search-button" type="submit">Explore properties <ArrowRight size={14} style={{display:"inline",marginLeft:8,verticalAlign:"middle"}}/></button>
           </form>
@@ -68,9 +69,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
             const media = [...(property.property_media || [])].sort((a,b) => Number(b.is_cover)-Number(a.is_cover) || a.sort_order-b.sort_order)[0];
             const imageUrl = media ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/property-media/${media.storage_path}` : null;
             return <article className="property-card" key={property.id}>
-              <a href={`/properties/${property.slug}`} className="property-image">
+              <Link href={`/properties/${property.slug}`} className="property-image">
                 {imageUrl ? <img src={imageUrl} alt={media?.alt_text || property.title}/> : <span className="image-placeholder">A.</span>}
-              </a>
+              </Link>
               <div className="property-content"><div className="property-tag">{titleCase(property.transaction_type)} · {titleCase(property.property_type)}</div>
                 <h3 className="property-title">{property.title}</h3><div className="property-location"><MapPin size={12} style={{display:"inline",verticalAlign:"middle",marginRight:4}}/>{property.city}, {property.state_region}</div>
                 <div className="property-price">{money(Number(property.price), property.currency_code)}</div>
