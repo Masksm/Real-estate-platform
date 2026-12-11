@@ -16,9 +16,18 @@ export async function signIn(formData: FormData) {
   if (!email || !password) redirect("/login?error=Enter%20your%20email%20and%20password");
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login?error=Authentication%20is%20not%20configured");
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?error=We%20could%20not%20sign%20you%20in.%20Check%20your%20details%20or%20confirm%20your%20email.");
-  redirect(safeReturnPath(value(formData, "next")));
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data.user) redirect("/login?error=We%20could%20not%20sign%20you%20in.%20Check%20your%20details%20or%20confirm%20your%20email.");
+  const { data: profile } = await supabase.from("profiles").select("role,is_active").eq("id", data.user.id).maybeSingle();
+  if (!profile || !profile.is_active) {
+    await supabase.auth.signOut();
+    redirect("/login?error=Your%20account%20is%20not%20active.%20Please%20contact%20support.");
+  }
+  const requested = safeReturnPath(value(formData, "next"));
+  if (requested !== "/account") redirect(requested);
+  if (profile.role === "super_admin") redirect("/super-admin");
+  if (profile.role === "admin" || profile.role === "agent") redirect("/admin");
+  redirect("/account");
 }
 
 export async function signUp(formData: FormData) {
