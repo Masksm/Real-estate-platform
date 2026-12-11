@@ -25,17 +25,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const supabase = await createSupabaseServerClient();
   let properties: Property[] = [];
   let connectionError = false;
-  let signedIn = false;\n  let countries: { code: string; name: string }[] = [];
+  let signedIn = false;
+  let countries: { code: string; name: string }[] = [];
 
   if (supabase) {
     const { data: { user } } = await supabase.auth.getUser();
     signedIn = Boolean(user);
-    const { data: countryRows } = await supabase.from("countries").select("code,name").eq("is_active",true).order("name");\n    countries = countryRows || [];\n    let query = supabase.from("properties")
+    const { data: countryRows } = await supabase.from("countries").select("code,name").eq("is_active",true).order("name");
+    countries = countryRows || [];
+    let query = supabase.from("properties")
       .select("id,title,slug,property_type,transaction_type,price,currency_code,city,state_region,country_code,bedrooms,bathrooms,property_media(storage_path,alt_text,is_cover,sort_order)")
       .eq("status", "published").order("published_at", { ascending: false }).limit(9);
     const location = (params.location || "").trim().replace(/[,%()]/g, "").slice(0, 80);
     if (location) query = query.or(`city.ilike.%${location}%,state_region.ilike.%${location}%`);
-    if (params.country) query = query.eq("country_code", params.country.toUpperCase());\n    if (params.type) query = query.eq("property_type", params.type);
+    if (params.country) query = query.eq("country_code", params.country.toUpperCase());
+    if (params.type) query = query.eq("property_type", params.type);
     if (params.transaction) query = query.eq("transaction_type", params.transaction);
     const { data, error } = await query;
     if (error) connectionError = true;
