@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";\nimport Image from "next/image";
+import { notFound } from "next/navigation";
+import Image from "next/image";
 import { ArrowLeft, BedDouble, Bath, MapPin, Ruler } from "lucide-react";
 import FavoriteButton from "@/app/components/favorite-button";
 import InquiryForm from "@/app/components/inquiry-form";
