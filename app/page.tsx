@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#collection">Properties</a><a href="#perspective">Our perspective</a><a href="#contact">Contact</a>
         </nav>
-        <a className="masthead-cta" href="#collection">Explore residences <ArrowUpRight size={14}/></a>
+        <div className="masthead-actions"><a className="masthead-cta" href="#collection">Explore residences <ArrowUpRight size={14}/></a><Link className="account-entry" href={signedIn ? "/account" : "/login"}>{signedIn ? "My account" : "Sign in"}</Link></div>
       </header>
 
       <section className="opening">
