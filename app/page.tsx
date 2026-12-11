@@ -24,9 +24,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   let properties: Property[] = [];
-  let connectionError = false;\n  let signedIn = false;
+  let connectionError = false;
+  let signedIn = false;
 
   if (supabase) {
+    const { data: { user } } = await supabase.auth.getUser();
+    signedIn = Boolean(user);
     let query = supabase.from("properties")
       .select("id,title,slug,property_type,transaction_type,price,currency_code,city,state_region,country_code,bedrooms,bathrooms,property_media(storage_path,alt_text,is_cover,sort_order)")
       .eq("status", "published").order("published_at", { ascending: false }).limit(9);
