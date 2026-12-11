@@ -41,7 +41,23 @@ export async function signUp(formData: FormData) {
   redirect(`/login?notice=${encodeURIComponent("Check your email for a confirmation link to finish creating your account.")}`);
 }
 
-export async function updateProfile(formData: FormData) {\n  const fullName = value(formData, "full_name");\n  const phone = value(formData, "phone");\n  const countryCode = value(formData, "country_code").toUpperCase();\n  if (fullName.length < 2 || fullName.length > 120 || phone.length > 40 || (countryCode && !/^[A-Z]{2}$/.test(countryCode))) {\n    redirect("/account?profile=invalid");\n  }\n  const supabase = await createSupabaseServerClient();\n  if (!supabase) redirect("/login");\n  const { data: { user } } = await supabase.auth.getUser();\n  if (!user) redirect("/login");\n  const { error } = await supabase.from("profiles").update({ full_name: fullName, phone: phone || null, country_code: countryCode || null }).eq("id", user.id);\n  if (error) redirect("/account?profile=failed");\n  redirect("/account?profile=saved");\n}\n\nexport async function signOut() {
+export async function updateProfile(formData: FormData) {
+  const fullName = value(formData, "full_name");
+  const phone = value(formData, "phone");
+  const countryCode = value(formData, "country_code").toUpperCase();
+  if (fullName.length < 2 || fullName.length > 120 || phone.length > 40 || (countryCode && !/^[A-Z]{2}$/.test(countryCode))) {
+    redirect("/account?profile=invalid");
+  }
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/login");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("profiles").update({ full_name: fullName, phone: phone || null, country_code: countryCode || null }).eq("id", user.id);
+  if (error) redirect("/account?profile=failed");
+  redirect("/account?profile=saved");
+}
+
+export async function signOut() {
   const supabase = await createSupabaseServerClient();
   if (supabase) await supabase.auth.signOut();
   redirect("/");
