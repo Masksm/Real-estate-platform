@@ -18,7 +18,7 @@ export async function signIn(formData: FormData) {
   if (!supabase) redirect("/login?error=Authentication%20is%20not%20configured");
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?error=We%20could%20not%20sign%20you%20in.%20Check%20your%20details%20or%20confirm%20your%20email.");
-  redirect("/account");
+  redirect(safeReturnPath(value(formData, "next")));
 }
 
 export async function signUp(formData: FormData) {
@@ -74,6 +74,8 @@ export async function submitInquiry(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/?inquiry=unavailable");
   const { data: { user } } = await supabase.auth.getUser();
+  const { data: property } = await supabase.from("properties").select("id").eq("id", propertyId).eq("status", "published").maybeSingle();
+  if (!property) redirect(`/properties/${encodeURIComponent(value(formData, "slug"))}?inquiry=unavailable`);
   const { error } = await supabase.from("inquiries").insert({
     property_id: propertyId,
     customer_id: user?.id || null,
