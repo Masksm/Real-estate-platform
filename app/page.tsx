@@ -24,7 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   let properties: Property[] = [];
-  let connectionError = false;
+  let connectionError = false;\n  let signedIn = false;
 
   if (supabase) {
     let query = supabase.from("properties")
