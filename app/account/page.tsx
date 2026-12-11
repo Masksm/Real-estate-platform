@@ -14,8 +14,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   if (!supabase) redirect("/login");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: profile }, { data: favoriteRows }, { data: inquiryRows }] = await Promise.all([
-    supabase.from("profiles").select("full_name,phone,country_code,role").eq("id", user.id).maybeSingle(),
+  const { data: profile } = await supabase.from("profiles").select("full_name,phone,country_code,role,is_active").eq("id", user.id).maybeSingle();
+  if (profile?.is_active && profile.role === "super_admin") redirect("/super-admin");
+  if (profile?.is_active && (profile.role === "admin" || profile.role === "agent")) redirect("/admin");
+  const [{ data: favoriteRows }, { data: inquiryRows }] = await Promise.all([
     supabase.from("favorites").select("property_id,properties(id,title,slug,price,currency_code,city,country_code)").eq("user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("inquiries").select("id,status,created_at,message,properties(title,slug)").eq("customer_id", user.id).order("created_at", { ascending: false }).limit(10)
   ]);
