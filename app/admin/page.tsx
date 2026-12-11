@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Building2, ImagePlus, MessageSquare, Plus, ShieldCheck, Users } from "lucide-react";
+import { ArrowUpRight, Building2, ImagePlus, MessageSquare, Plus, ShieldCheck } from "lucide-react";
 import { requireStaff } from "@/lib/admin";
 import { createProperty, updateInquiry, updatePropertyStatus } from "@/app/admin/actions";
 
@@ -32,7 +32,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{pr
     <section className="management-stats"><div><Building2/><strong>{propertyCount || 0}</strong><span>Property records</span></div><div><MessageSquare/><strong>{inquiryCount || 0}</strong><span>Enquiries</span></div><div><ImagePlus/><strong>{propertyRows.reduce((n,p)=>n+(p.property_media?.length||0),0)}</strong><span>Images in recent listings</span></div></section>
     {params.property && <p className={`management-notice ${params.property.includes("failed")||params.property==="invalid"?"is-error":"is-success"}`}>{({created:"Property saved as a draft. Its photographs are now attached and can be published when ready.",updated:"Property status updated.",images_failed:"The draft was saved, but one or more images could not be uploaded. Edit the listing or retry the upload.",failed:"We could not save the property. Check the required fields and try again.",invalid:"Check the listing details and image formats (JPG, PNG, WebP or AVIF; up to 10 MB each).",update_failed:"The property status could not be changed."} as Record<string,string>)[params.property] || "Property action completed."}</p>}
     {params.inquiry && <p className="management-notice is-success">Enquiry update: {params.inquiry.replaceAll("_"," ")}.</p>}
-    <section className="management-section" id="new-property"><div className="management-section-title"><div><div className="overline"><span/> CREATE A LISTING</div><h2>Add a property</h2><p>Enter real property details and attach up to 12 photographs. The first photograph becomes the cover image.</p></div></div>
+    <section className="management-section" id="new-property"><div className="management-section-title"><div><div className="overline"><span/> CREATE A LISTING</div><h2>Add a property</h2><p>Enter the real property details first. After saving the draft, you can upload and arrange its photographs.</p></div></div>
       <form action={createProperty} className="property-editor" encType="multipart/form-data">
         <div className="editor-grid">
           <label className="field-wide">Property title<input name="title" required minLength={5} maxLength={160} placeholder="e.g. Four-bedroom family residence"/></label>
@@ -50,7 +50,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{pr
           <label>Parking spaces<input name="parking_spaces" type="number" min="0" max="100"/></label>
           <label>Floor / land area<input name="area_value" type="number" min="0" step="0.01"/></label>
           <label>Area unit<select name="area_unit"><option value="">Not specified</option><option value="sqm">Square metres</option><option value="sqft">Square feet</option><option value="acres">Acres</option><option value="hectares">Hectares</option></select></label>
-          <label className="field-wide">Property photographs<input name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple/><small>Maximum 12 images · 10 MB per image · JPG, PNG, WebP or AVIF. No stock images are added automatically.</small></label>
+          <div className="field-wide upload-next-step"><strong>Photographs are added after the draft is saved.</strong><small>You will be taken to the listing editor, where images upload directly to secure property storage. Up to 12 images, 10 MB each.</small></div>
         </div>
         <button className="management-primary" type="submit"><Plus size={16}/> Save property draft <ArrowUpRight size={16}/></button>
       </form>
