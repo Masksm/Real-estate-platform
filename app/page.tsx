@@ -20,22 +20,22 @@ function money(value: number, currency: string) {
 }
 function titleCase(value: string) { return value.replaceAll("_", " ").replace(/\\b\\w/g, (c) => c.toUpperCase()); }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ location?: string; type?: string; transaction?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ location?: string; country?: string; type?: string; transaction?: string }> }) {
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   let properties: Property[] = [];
   let connectionError = false;
-  let signedIn = false;
+  let signedIn = false;\n  let countries: { code: string; name: string }[] = [];
 
   if (supabase) {
     const { data: { user } } = await supabase.auth.getUser();
     signedIn = Boolean(user);
-    let query = supabase.from("properties")
+    const { data: countryRows } = await supabase.from("countries").select("code,name").eq("is_active",true).order("name");\n    countries = countryRows || [];\n    let query = supabase.from("properties")
       .select("id,title,slug,property_type,transaction_type,price,currency_code,city,state_region,country_code,bedrooms,bathrooms,property_media(storage_path,alt_text,is_cover,sort_order)")
       .eq("status", "published").order("published_at", { ascending: false }).limit(9);
     const location = (params.location || "").trim().replace(/[,%()]/g, "").slice(0, 80);
     if (location) query = query.or(`city.ilike.%${location}%,state_region.ilike.%${location}%`);
-    if (params.type) query = query.eq("property_type", params.type);
+    if (params.country) query = query.eq("country_code", params.country.toUpperCase());\n    if (params.type) query = query.eq("property_type", params.type);
     if (params.transaction) query = query.eq("transaction_type", params.transaction);
     const { data, error } = await query;
     if (error) connectionError = true;
@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
       <section className="search-wrap" aria-label="Find a property">
         <form className="property-search" action="/" method="get">
-          <div className="search-cell"><label htmlFor="location">LOCATION</label><input id="location" name="location" defaultValue={params.location} placeholder="City, region or country"/></div>
+          <div className="search-cell"><label htmlFor="country">COUNTRY</label><select id="country" name="country" defaultValue={params.country || ""}><option value="">All countries</option>{countries.map(country=><option key={country.code} value={country.code}>{country.name}</option>)}</select></div><div className="search-cell"><label htmlFor="location">CITY OR REGION</label><input id="location" name="location" defaultValue={params.location} placeholder="City or state / region"/></div>
           <div className="search-cell"><label htmlFor="transaction">I AM LOOKING TO</label><select id="transaction" name="transaction" defaultValue={params.transaction || ""}><option value="">Buy or rent</option><option value="sale">Buy</option><option value="rent">Rent</option><option value="short_let">Short let</option><option value="lease">Lease</option></select></div>
           <div className="search-cell"><label htmlFor="type">PROPERTY TYPE</label><select id="type" name="type" defaultValue={params.type || ""}><option value="">All properties</option><option value="house">House</option><option value="apartment">Apartment</option><option value="land">Land</option><option value="commercial">Commercial</option></select></div>
           <button className="search-submit" type="submit" aria-label="Search properties"><span>Search properties</span><ArrowUpRight size={17}/></button>
