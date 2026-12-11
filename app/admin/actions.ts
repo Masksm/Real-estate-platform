@@ -19,9 +19,7 @@ export async function createProperty(form: FormData) {
   const price = Number(text(form, "price"));
   const type = text(form, "property_type");
   const transaction = text(form, "transaction_type");
-  const files = form.getAll("images").filter((file): file is File => file instanceof File && file.size > 0);
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-  if (title.length < 5 || description.length < 20 || !city || !region || !/^[A-Z]{2}$/.test(country) || !/^[A-Z]{3}$/.test(currency) || !Number.isFinite(price) || price <= 0 || files.length > 12 || files.some(file => file.size > 10 * 1024 * 1024 || !allowedTypes.includes(file.type))) {
+  if (title.length < 5 || description.length < 20 || !city || !region || !/^[A-Z]{2}$/.test(country) || !/^[A-Z]{3}$/.test(currency) || !Number.isFinite(price) || price <= 0 || !["house","apartment","land","commercial","industrial","mixed_use","other"].includes(type) || !["sale","rent","short_let","lease"].includes(transaction)) {
     redirect("/admin?property=invalid");
   }
   const baseSlug = slugify(title) || "property";
@@ -39,23 +37,9 @@ export async function createProperty(form: FormData) {
   }).select("id").single();
   if (error || !property) redirect("/admin?property=failed");
 
-  let uploadFailed = false;
-  for (let index = 0; index < files.length; index++) {
-    const file = files[index];
-    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${user.id}/${property.id}/${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from("property-media").upload(path, file, { contentType: file.type, upsert: false });
-    if (uploadError) { uploadFailed = true; break; }
-    const { error: mediaError } = await supabase.from("property_media").insert({
-      property_id: property.id, storage_path: path,
-      alt_text: `${title} — photograph ${index + 1}`,
-      sort_order: index, is_cover: index === 0
-    });
-    if (mediaError) { await supabase.storage.from("property-media").remove([path]); uploadFailed = true; break; }
-  }
   revalidatePath("/");
   revalidatePath("/admin");
-  redirect(uploadFailed ? "/admin?property=images_failed" : "/admin?property=created");
+  redirect("/admin/properties/" + property.id + "?created=1");
 }
 
 export async function updatePropertyStatus(form: FormData) {
