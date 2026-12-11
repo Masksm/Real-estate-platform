@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BedDouble, Bath, MapPin, MoveUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BedDouble, Bath, MapPin } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Property = {
@@ -78,7 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           <div className="intro-aside"><p>Explore the properties currently available through Aurelia Estates. Every listing shown here is drawn from our live property catalogue.</p><span className="intro-index">01 — 09 / DISCOVER</span></div>
         </div>
         {connectionError ? <div className="listing-state"><h3>We can’t load the property collection right now.</h3><p>Please refresh in a little while.</p></div> :
-          properties.length === 0 ? <div className="listing-state"><div className="state-rule"/><h3>No properties match this search yet.</h3><p>Try another location or remove a filter. Newly published listings will appear here when available.</p><a href="/">Clear search <ArrowUpRight size={14}/></a></div> :
+          properties.length === 0 ? <div className="listing-state"><div className="state-rule"/><h3>No properties match this search yet.</h3><p>Try another location or remove a filter. Newly published listings will appear here when available.</p><Link href="/">Clear search <ArrowUpRight size={14}/></Link></div> :
           <div className="listing-grid">{properties.map((property, index) => {
             const media = [...(property.property_media || [])].sort((a,b) => Number(b.is_cover)-Number(a.is_cover) || a.sort_order-b.sort_order)[0];
             return <article className={index === 0 ? "listing-card listing-feature" : "listing-card"} key={property.id}>
