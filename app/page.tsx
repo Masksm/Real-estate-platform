@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, BedDouble, Bath, MapPin } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
             const media = [...(property.property_media || [])].sort((a,b) => Number(b.is_cover)-Number(a.is_cover) || a.sort_order-b.sort_order)[0];
             return <article className={index === 0 ? "listing-card listing-feature" : "listing-card"} key={property.id}>
               <Link href={`/properties/${property.slug}`} className="listing-photo">
-                {media ? <img src={imageUrl(media.storage_path)} alt={media.alt_text || property.title}/> : <span className="photo-placeholder">AURELIA</span>}
+                {media ? <Image src={imageUrl(media.storage_path)} alt={media.alt_text || property.title} fill sizes="(max-width: 580px) 100vw, (max-width: 850px) 50vw, 33vw" /> : <span className="photo-placeholder">AURELIA</span>}
                 <span className="photo-index">{String(index + 1).padStart(2,"0")}</span>
               </Link>
               <div className="listing-meta"><span>{titleCase(property.transaction_type)}</span><span>{titleCase(property.property_type)}</span></div>
