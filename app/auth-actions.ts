@@ -25,6 +25,7 @@ export async function signUp(formData: FormData) {
   const fullName = value(formData, "full_name");
   const email = value(formData, "email").toLowerCase();
   const password = value(formData, "password");
+  const next = safeReturnPath(value(formData, "next"));
   if (!fullName || !email || password.length < 8) {
     redirect("/register?error=Enter%20your%20name%2C%20a%20valid%20email%2C%20and%20a%20password%20of%20at%20least%208%20characters");
   }
@@ -33,14 +34,14 @@ export async function signUp(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName }, emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/auth/callback?next=/account` }
+    options: { data: { full_name: fullName }, emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/auth/callback?next=${encodeURIComponent(next)}` }
   });
   if (error) redirect("/register?error=We%20could%20not%20create%20your%20account.%20The%20email%20may%20already%20be%20registered.");
-  if (data.session) redirect("/account");
-  redirect("/login?notice=Check%20your%20email%20for%20a%20confirmation%20link%20to%20finish%20creating%20your%20account.");
+  if (data.session) redirect(next);
+  redirect(`/login?notice=${encodeURIComponent("Check your email for a confirmation link to finish creating your account.")}`);
 }
 
-export async function signOut() {
+export async function updateProfile(formData: FormData) {\n  const fullName = value(formData, "full_name");\n  const phone = value(formData, "phone");\n  const countryCode = value(formData, "country_code").toUpperCase();\n  if (fullName.length < 2 || fullName.length > 120 || phone.length > 40 || (countryCode && !/^[A-Z]{2}$/.test(countryCode))) {\n    redirect("/account?profile=invalid");\n  }\n  const supabase = await createSupabaseServerClient();\n  if (!supabase) redirect("/login");\n  const { data: { user } } = await supabase.auth.getUser();\n  if (!user) redirect("/login");\n  const { error } = await supabase.from("profiles").update({ full_name: fullName, phone: phone || null, country_code: countryCode || null }).eq("id", user.id);\n  if (error) redirect("/account?profile=failed");\n  redirect("/account?profile=saved");\n}\n\nexport async function signOut() {
   const supabase = await createSupabaseServerClient();
   if (supabase) await supabase.auth.signOut();
   redirect("/");
