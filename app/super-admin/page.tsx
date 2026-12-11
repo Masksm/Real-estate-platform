@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { Activity, ArrowUpRight, Building2, ClipboardList, ShieldCheck, Users } from "lucide-react";
+import { Activity, Building2, ClipboardList, ShieldCheck, Users } from "lucide-react";
 import { requireStaff } from "@/lib/admin";
 import { manageMember } from "@/app/admin/actions";
 
