@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight, Building2, ImagePlus, MessageSquare, Plus, ShieldCheck } from "lucide-react";
 import { requireStaff } from "@/lib/admin";
 import { createProperty, updateInquiry, updatePropertyStatus } from "@/app/admin/actions";
+import AdminSupportInbox from "./support-inbox";
 
 type Country = { code: string; name: string };
 type Currency = { code: string; name: string; symbol: string };
@@ -26,6 +27,10 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{pr
   ]);
   const propertyRows = (properties || []) as unknown as Property[];
   const inquiryRows = (inquiries || []) as unknown as Inquiry[];
+  const [{data:supportMessages},{data:supportCustomers}] = await Promise.all([
+    supabase.from("support_messages").select("id,customer_id,sender_id,sender_role,message,created_at").order("created_at",{ascending:true}).limit(300),
+    supabase.from("profiles").select("id,full_name").eq("role","customer")
+  ]);
   return <main className="management-shell">
     <header className="management-header"><Link href="/" className="wordmark"><span className="wordmark-symbol">A</span><span className="wordmark-type">AURELIA <i>ESTATES</i></span></Link><nav><Link href="/">Public website</Link><Link href="/account">My account</Link>{profile.role==="super_admin" && <Link href="/super-admin" className="management-super-link"><ShieldCheck size={14}/> Super admin</Link>}</nav></header>
     <section className="management-hero"><div><div className="overline"><span/> PROPERTY OPERATIONS</div><h1>Property <em>studio.</em></h1><p>Manage listings, photographs and incoming property enquiries.</p></div><span className="management-role"><ShieldCheck size={15}/> {profile.role.replace("_"," ").toUpperCase()}</span></section>
@@ -58,6 +63,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{pr
     <section className="management-section"><div className="management-section-title"><div><div className="overline"><span/> PROPERTY CATALOGUE</div><h2>Manage listings</h2></div><span className="management-count">{propertyRows.length} recent records</span></div>
       <div className="management-table">{propertyRows.length ? propertyRows.map(p=>{const media=[...(p.property_media||[])].sort((a,b)=>Number(b.is_cover)-Number(a.is_cover)||a.sort_order-b.sort_order)[0];return <article className="management-property-row" key={p.id}><div className="management-thumb">{media?<Image src={mediaUrl(media.storage_path)} alt="" fill sizes="100px"/>:<ImagePlaceholder/>}</div><div className="management-property-copy"><span>{p.city}, {p.country_code} · {p.status.replace("_"," ")}</span><h3>{p.title}</h3><strong>{money(Number(p.price),p.currency_code)}</strong><Link href={`/admin/properties/${p.id}`} className="management-edit-link">Edit details & photographs ↗</Link></div><form action={updatePropertyStatus} className="status-form"><input type="hidden" name="property_id" value={p.id}/><select name="status" defaultValue={p.status}><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select><button type="submit">Save</button>{p.status==="published"&&<Link href={`/properties/${p.slug}`} target="_blank">View ↗</Link>}</form></article>}) : <div className="management-empty">No property records have been added yet. Create the first real listing above.</div>}</div>
     </section>
+    <section className="management-section"><div className="management-section-title"><div><div className="overline"><span/> CUSTOMER CARE</div><h2>Support conversations</h2><p>Reply to customer questions about properties, payments and next steps.</p></div></div><AdminSupportInbox messages={supportMessages||[]} customers={supportCustomers||[]}/></section>
     <section className="management-section"><div className="management-section-title"><div><div className="overline"><span/> CUSTOMER CONTACT</div><h2>Property enquiries</h2><p>Administrators only see enquiries assigned to them. Super administrators can see every enquiry.</p></div></div>
       <div className="management-table">{inquiryRows.length ? inquiryRows.map(item=><article className="management-inquiry-row" key={item.id}><div><span>{new Date(item.created_at).toLocaleString("en",{dateStyle:"medium",timeStyle:"short"})} · {item.status}</span><h3>{item.properties?.title || "Property enquiry"}</h3><strong>{item.name}</strong><p>{item.email}{item.phone? ` · ${item.phone}`:""}</p><p className="inquiry-message">{item.message}</p></div><form action={updateInquiry} className="status-form"><input type="hidden" name="inquiry_id" value={item.id}/><select name="status" defaultValue={item.status}><option value="new">New</option><option value="contacted">Contacted</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select><button type="submit">Update</button></form></article>) : <div className="management-empty">No enquiries are assigned to this account yet.</div>}</div>
     </section>
