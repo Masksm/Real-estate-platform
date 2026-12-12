@@ -10,7 +10,7 @@ type Currency={code:string;name:string;symbol:string};
 export default async function EditPropertyPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{created?:string;saved?:string}>}){
  const {id}=await params;
  const query=await searchParams;
- const {supabase,profile}=await requireStaff(["admin","super_admin"]);
+ const {supabase,profile}=await requireStaff(["agent","admin","super_admin"]);
  const [{data:property},{data:countries},{data:currencies}]=await Promise.all([
   supabase.from("properties").select("*,property_media(id,storage_path,alt_text,is_cover,sort_order)").eq("id",id).maybeSingle(),
   supabase.from("countries").select("code,name").eq("is_active",true).order("name"),
