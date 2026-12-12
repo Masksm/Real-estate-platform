@@ -16,7 +16,7 @@ const money = (price:number, code:string) => { try { return new Intl.NumberForma
 
 export default async function AdminPage({searchParams}:{searchParams:Promise<{property?:string;inquiry?:string}>}) {
   const params = await searchParams;
-  const {supabase,profile} = await requireStaff(["admin","super_admin"]);
+  const {supabase,profile} = await requireStaff(["agent","admin","super_admin"]);
   const [{data:properties},{data:inquiries},{data:countries},{data:currencies},{count:propertyCount},{count:inquiryCount}] = await Promise.all([
     supabase.from("properties").select("id,title,slug,status,price,currency_code,city,country_code,created_at,property_media(storage_path,is_cover,sort_order)").order("created_at",{ascending:false}).limit(50),
     supabase.from("inquiries").select("id,name,email,phone,message,status,created_at,assigned_to,properties(title,slug)").order("created_at",{ascending:false}).limit(50),
@@ -29,7 +29,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{pr
   const inquiryRows = (inquiries || []) as unknown as Inquiry[];
   const [{data:supportMessages},{data:supportCustomers}] = await Promise.all([
     supabase.from("support_messages").select("id,customer_id,sender_id,sender_role,message,created_at").order("created_at",{ascending:true}).limit(300),
-    supabase.from("profiles").select("id,full_name").eq("role","customer")
+    supabase.from("profiles").select("id,full_name").eq("role","customer").eq("assigned_admin_id",profile.id)
   ]);
   return <main className="management-shell">
     <header className="management-header"><Link href="/" className="wordmark"><span className="wordmark-symbol">A</span><span className="wordmark-type">AURELIA <i>ESTATES</i></span></Link><nav><Link href="/">Public website</Link><Link href="/account">My account</Link>{profile.role==="super_admin" && <Link href="/super-admin" className="management-super-link"><ShieldCheck size={14}/> Super admin</Link>}</nav></header>
