@@ -55,15 +55,15 @@ export async function updateProfile(formData: FormData) {
   const phone = value(formData, "phone");
   const countryCode = value(formData, "country_code").toUpperCase();
   if (fullName.length < 2 || fullName.length > 120 || phone.length > 40 || (countryCode && !/^[A-Z]{2}$/.test(countryCode))) {
-    redirect("/account?profile=invalid");
+    redirect("/account/settings?profile=invalid");
   }
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { error } = await supabase.from("profiles").update({ full_name: fullName, phone: phone || null, country_code: countryCode || null }).eq("id", user.id);
-  if (error) redirect("/account?profile=failed");
-  redirect("/account?profile=saved");
+  if (error) redirect("/account/settings?profile=failed");
+  redirect("/account/settings?profile=saved");
 }
 
 export async function signOut() {
