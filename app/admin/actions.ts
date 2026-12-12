@@ -77,7 +77,7 @@ export async function updateProperty(form: FormData) {
 }
 
 export async function updatePropertyStatus(form: FormData) {
-  const { supabase } = await requireStaff(["admin", "super_admin"]);
+  const { supabase } = await requireStaff(["agent", "admin", "super_admin"]);
   const id = text(form, "property_id");
   const status = text(form, "status");
   if (!id || !["draft", "pending_review", "published", "rejected", "archived"].includes(status)) redirect("/admin?property=invalid");
@@ -108,7 +108,7 @@ export async function manageMember(form: FormData) {
   const id = text(form, "user_id");
   const role = text(form, "role");
   const adminId = text(form, "assigned_admin_id") || null;
-  if (!id || !["customer", "agent", "admin"].includes(role)) redirect("/super-admin?member=invalid");
+  if (!id || id === (await supabase.auth.getUser()).data.user?.id || !["customer", "agent"].includes(role)) redirect("/super-admin?member=invalid");
   const { error } = await supabase.rpc("super_admin_manage_member", {
     target_user_id: id, new_role: role, new_admin_id: role === "customer" ? adminId : null
   });
