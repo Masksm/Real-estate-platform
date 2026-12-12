@@ -13,7 +13,7 @@ export default function PropertyDisclosurePage(){
    <h2 style={{fontFamily:"var(--serif)",fontWeight:400}}>Illustrative images</h2>
    <p style={{fontSize:13,lineHeight:2,color:"var(--muted)"}}>Images displayed with demonstration listings are illustrative architectural or interior imagery. They may not depict the actual property, its exact condition, layout, finishes, views or surroundings. AI-generated images, when offered, are conceptual visuals only and are not photographs of an actual property.</p>
    <h2 style={{fontFamily:"var(--serif)",fontWeight:400}}>Verify before making a decision</h2>
-   <p style={{fontSize:13,lineHeight:2,color:"var(--muted)"}}>Always contact an authorised Aurelia Estates agent to confirm the property's existence, ownership or authority to market, location, price, currency, measurements, condition, photographs and current availability. Do not rely on demonstration content when making financial, legal or relocation decisions.</p>
+   <p style={{fontSize:13,lineHeight:2,color:"var(--muted)"}}>Always contact an authorised Aurelia Estates agent to confirm the existence of the property, ownership or authority to market, location, price, currency, measurements, condition, photographs and current availability. Do not rely on demonstration content when making financial, legal or relocation decisions.</p>
    <p style={{fontSize:13,lineHeight:2,color:"var(--muted)"}}>Genuine agent- or owner-supplied photographs take priority when provided. Any illustrative or generated image should remain clearly distinguished from verified property photography.</p>
    <Link href="/" className="underlined-link">Return to Aurelia Estates ↗</Link>
   </section>
