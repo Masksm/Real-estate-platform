@@ -43,7 +43,7 @@ export async function createProperty(form: FormData) {
 
 
 export async function updateProperty(form: FormData) {
-  const { supabase } = await requireStaff(["admin", "super_admin"]);
+  const { supabase } = await requireStaff(["agent", "admin", "super_admin"]);
   const id = text(form, "property_id");
   const title = text(form, "title");
   const description = text(form, "description");
