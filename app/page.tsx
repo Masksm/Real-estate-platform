@@ -26,11 +26,11 @@ export default async function Home(){
   <SiteHeader signedIn={signedIn}/>
   <section className="customer-hero"><div className="customer-hero-photo"/><div className="customer-hero-overlay"/>
    <div className="customer-hero-content"><div className="eyebrow light"><span/> INTERNATIONAL PROPERTY, THOUGHTFULLY FOUND</div><h1>Find a place<br/>to <em>belong.</em></h1><p>Explore homes, spaces and opportunities across borders. Your next chapter starts with the right address.</p><div className="hero-actions"><Link href="/properties" className="button-light">Explore properties <ArrowUpRight size={17}/></Link><Link href="/about" className="hero-text-link">Discover Aurelia <ArrowRight size={16}/></Link></div></div>
-   <div className="hero-bottom-line"><span>PROPERTY FOR LIFE'S NEXT CHAPTER</span><span>01 — DISCOVER</span></div>
+   <div className="hero-bottom-line"><span>PROPERTY FOR LIFE&apos;S NEXT CHAPTER</span><span>01 — DISCOVER</span></div>
   </section>
   <section className="home-search-panel"><div className="search-panel-heading"><div><span className="eyebrow"><span/> START YOUR SEARCH</span><h2>What are you looking for?</h2></div><p>Choose a destination and tell us what matters.</p></div>
    <form action="/properties" method="get" className="home-search-form">
-    <label><span>I'm looking to</span><select name="transaction" defaultValue="sale"><option value="sale">Buy a property</option><option value="rent">Rent a property</option><option value="short_let">Short let</option><option value="lease">Lease</option></select></label>
+    <label><span>I&apos;m looking to</span><select name="transaction" defaultValue="sale"><option value="sale">Buy a property</option><option value="rent">Rent a property</option><option value="short_let">Short let</option><option value="lease">Lease</option></select></label>
     <label><span>Country</span><select name="country" defaultValue=""><option value="">Anywhere</option>{countries.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
     <label><span>City or region</span><input name="location" placeholder="e.g. Lagos, London, Dubai"/></label>
     <label><span>Property type</span><select name="type" defaultValue=""><option value="">Any property</option><option value="house">House</option><option value="apartment">Apartment</option><option value="land">Land</option><option value="commercial">Commercial</option></select></label>
