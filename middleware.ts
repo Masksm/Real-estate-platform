@@ -5,7 +5,6 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
@@ -19,8 +18,25 @@ export async function middleware(request: NextRequest) {
     }
   });
 
-  // Refreshes the auth token when needed. Authorization must still be enforced by server-side checks and RLS.
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const path = request.nextUrl.pathname;
+  const redirectTo = (destination: string) => {
+    const next = NextResponse.redirect(new URL(destination, request.url));
+    response.cookies.getAll().forEach(cookie => next.cookies.set(cookie));
+    return next;
+  };
+
+  if (user) {
+    if (["/", "/properties", "/about", "/contact", "/policies"].includes(path)) {
+      return redirectTo(path === "/properties" ? "/account/properties" : "/account");
+    }
+    if (path === "/login" || path === "/register") return redirectTo("/account");
+  } else {
+    if (path.startsWith("/properties/")) {
+      return redirectTo(`/login?next=${encodeURIComponent(path + request.nextUrl.search)}`);
+    }
+    if (path === "/properties") return redirectTo("/login?next=%2Faccount%2Fproperties");
+  }
   return response;
 }
 
