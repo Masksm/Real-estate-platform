@@ -1,0 +1,9 @@
+"use client";
+import {useRef,useEffect} from "react";
+import {sendSupportMessage} from "@/app/support-actions";
+import {MessageCircle,Send,ShieldCheck} from "lucide-react";
+type Message={id:string;customer_id:string;sender_id:string;sender_role:string;message:string;created_at:string};
+export default function SupportChat({messages,name,sent,error}:{messages:Message[];customerId:string;name:string;sent:boolean;error?:string}){
+ const end=useRef<HTMLDivElement>(null);useEffect(()=>{end.current?.scrollIntoView({behavior:"smooth"})},[messages.length]);
+ return <section className="support-chat-wrap"><div className="support-chat-card"><div className="support-chat-top"><span className="support-online"><i/> SUPPORT TEAM</span><span><ShieldCheck size={15}/> Private conversation</span></div><div className="support-chat-messages">{messages.length===0?<div className="support-chat-empty"><span><MessageCircle size={25}/></span><h3>How can we help, {name.split(" ")[0]}?</h3><p>Send us a message about a property, viewing, payment or anything you need clarified. An admin will respond here.</p></div>:messages.map(m=><div key={m.id} className={"support-message "+(m.sender_role==="customer"?"mine":"theirs")}><span>{m.sender_role==="customer"?"You":"Aurelia Support"}</span><p>{m.message}</p><small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={end}/></div>{sent&&<p className="support-success">Message sent. Our team will reply here.</p>}{error&&<p className="support-error">We could not send that message. Please try again.</p>}<form action={sendSupportMessage} className="support-chat-compose"><textarea name="message" rows={2} minLength={1} maxLength={5000} placeholder="Write your message..." required/><button type="submit" aria-label="Send message"><Send size={18}/></button></form></div></section>;
+}
