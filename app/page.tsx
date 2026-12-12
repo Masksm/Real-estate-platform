@@ -12,18 +12,18 @@ const titleCase=(v:string)=>v.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCa
 
 export default async function Home(){
  const supabase=await createSupabaseServerClient();
- let signedIn=false;let properties:Property[]=[];let countries:{code:string;name:string}[]=[];
+ let signedIn=false;let avatarUrl:string|null=null;let properties:Property[]=[];let countries:{code:string;name:string}[]=[];
  if(supabase){
   const [{data:{user}},{data:rows},{data:countryRows}]=await Promise.all([
    supabase.auth.getUser(),
    supabase.from("properties").select("id,title,slug,property_type,transaction_type,price,currency_code,city,state_region,country_code,bedrooms,bathrooms,property_media(id,storage_path,alt_text,is_cover,sort_order)").eq("status","published").order("published_at",{ascending:false}).limit(6),
    supabase.from("countries").select("code,name").eq("is_active",true).order("name")
   ]);
-  signedIn=Boolean(user);properties=(rows||[]) as Property[];countries=countryRows||[];
+  signedIn=Boolean(user);properties=(rows||[]) as Property[];countries=countryRows||[];if(user){const {data:profile}=await supabase.from("profiles").select("avatar_path").eq("id",user.id).maybeSingle();if(profile?.avatar_path)avatarUrl=supabase.storage.from("profile-avatars").getPublicUrl(profile.avatar_path).data.publicUrl;}
  }
  const categories=[{name:"Houses",type:"house",Icon:House,copy:"Space to make your own"},{name:"Apartments",type:"apartment",Icon:Building2,copy:"City living, considered"},{name:"Land",type:"land",Icon:Trees,copy:"Room for what comes next"},{name:"Commercial",type:"commercial",Icon:Store,copy:"Places to do business"}];
  return <main className="customer-home">
-  <SiteHeader signedIn={signedIn}/>
+  <SiteHeader signedIn={signedIn} avatarUrl={avatarUrl}/>
   <section className="customer-hero"><div className="customer-hero-photo"/><div className="customer-hero-overlay"/>
    <div className="customer-hero-content"><div className="eyebrow light"><span/> INTERNATIONAL PROPERTY, THOUGHTFULLY FOUND</div><h1>Find a place<br/>to <em>belong.</em></h1><p>Explore homes, spaces and opportunities across borders. Your next chapter starts with the right address.</p><div className="hero-actions"><Link href="/properties" className="button-light">Explore properties <ArrowUpRight size={17}/></Link><Link href="/about" className="hero-text-link">Discover Aurelia <ArrowRight size={16}/></Link></div></div>
    <div className="hero-bottom-line"><span>PROPERTY FOR LIFE&apos;S NEXT CHAPTER</span><span>01 — DISCOVER</span></div>
